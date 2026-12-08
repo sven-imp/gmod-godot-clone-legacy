@@ -144,6 +144,14 @@ func _build_ui() -> void:
 	)
 	vbox.add_child(fov_sl)
 
+	var potato_toggle := CheckButton.new()
+	potato_toggle.text = "Potato Mode — Make Graphics Worse"
+	potato_toggle.button_pressed = SandboxManager.potato_graphics
+	potato_toggle.toggled.connect(func(enabled: bool):
+		SandboxManager.set_potato_graphics(enabled)
+	)
+	vbox.add_child(potato_toggle)
+
 	var controls := Label.new()
 	controls.text = (
 		"Controls:\n"

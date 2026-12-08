@@ -98,6 +98,7 @@ var balloon_lift: float = 18.0
 var tool_color: Color = Color(0.2, 0.65, 1.0)
 var mouse_sensitivity: float = 0.0022
 var camera_fov: float = 82.0
+var potato_graphics: bool = false
 var gravity_scale: float = 1.0
 var spawnmenu_hold_mode: bool = false
 var godmode: bool = false
@@ -298,6 +299,27 @@ func set_gravity_scale(scale: float) -> void:
 			BASE_GRAVITY * gravity_scale
 		)
 	notify("Gravity set to %.2fx" % gravity_scale, "info")
+
+
+func set_potato_graphics(enabled: bool) -> void:
+	potato_graphics = enabled
+	var viewport := get_viewport()
+	if viewport:
+		viewport.scaling_3d_scale = 0.5 if enabled else 1.0
+		viewport.msaa_3d = 0 if enabled else 2
+		viewport.screen_space_aa = 0 if enabled else 1
+
+	for world_env in get_tree().get_nodes_in_group("world_environment"):
+		if world_env is WorldEnvironment:
+			var env: Environment = world_env.environment
+			if env:
+				env.glow_enabled = not enabled
+				env.ssao_enabled = not enabled
+				env.ssr_enabled = not enabled
+
+	for node in get_tree().get_nodes_in_group("directional_lights"):
+		if node is DirectionalLight3D:
+			node.shadow_enabled = not enabled
 
 
 func reset_session_state() -> void:

@@ -38,5 +38,6 @@ func _ready() -> void:
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
 	pause_menu.bind(player, spawn_menu)
+	SandboxManager.set_potato_graphics(SandboxManager.potato_graphics)
 
 	SandboxManager.notify("Welcome to gm_construct! Press Q for Spawnmenu.", "info")

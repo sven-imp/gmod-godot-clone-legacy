@@ -13,6 +13,8 @@ This repository preserves an older version of the project and is provided as-is.
 - Crowbar and several Half-Life-inspired weapons
 - `gm_construct` and `gm_flatgrass` maps
 - Undo support, HUD notifications, and pause-menu controls
+- Custom project icon
+- Optional "Potato Mode" graphics setting for intentionally worse rendering
 
 ## Requirements
 

@@ -71,6 +71,7 @@ func _setup_environment() -> void:
 
 	var we := WorldEnvironment.new()
 	we.environment = env
+	we.add_to_group("world_environment")
 	add_child(we)
 
 	var sun := DirectionalLight3D.new()
@@ -79,6 +80,7 @@ func _setup_environment() -> void:
 	sun.light_energy = 1.45
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 140.0
+	sun.add_to_group("directional_lights")
 	add_child(sun)
 
 

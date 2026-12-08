@@ -53,12 +53,14 @@ func _setup_environment() -> void:
 	env.fog_density = 0.0015
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
+	world_env.add_to_group("world_environment")
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, 38, 0)
 	sun.light_energy = 1.4
 	sun.shadow_enabled = true
+	sun.add_to_group("directional_lights")
 	add_child(sun)
 
 
