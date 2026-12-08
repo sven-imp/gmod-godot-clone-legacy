@@ -4,6 +4,7 @@ extends Node
 
 var _bundles: Dictionary = {}
 var _materials: Dictionary = {}
+var _pbr_surface_materials: Array[StandardMaterial3D] = []
 
 
 func get_texture(tex_name: String) -> ImageTexture:
@@ -21,7 +22,15 @@ func make_material(
 	metallic: float = 0.0,
 	normal_scale: float = 1.0
 ) -> StandardMaterial3D:
-	var key := "%s_%.2f_%.2f_%.2f_%.2f_%.2f" % [tex_name, uv_scale.x, uv_scale.y, roughness, metallic, normal_scale]
+	var key := "%s_%.2f_%.2f_%.2f_%.2f_%.2f_%s" % [
+		tex_name,
+		uv_scale.x,
+		uv_scale.y,
+		roughness,
+		metallic,
+		normal_scale,
+		"terrible" if SandboxManager.terrible_textures else "normal",
+	]
 	if _materials.has(key):
 		return _materials[key]
 
@@ -29,7 +38,7 @@ func make_material(
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = b["albedo"]
 	mat.uv1_scale = Vector3(uv_scale.x, uv_scale.y, 1.0)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.texture_filter = _texture_filter()
 	mat.metallic = metallic
 	mat.roughness = roughness
 	mat.roughness_texture = b["roughness"]
@@ -61,7 +70,7 @@ func make_pbr_surface(
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(albedo_col.r, albedo_col.g, albedo_col.b, alpha)
 	mat.uv1_scale = Vector3(uv_scale.x, uv_scale.y, 1.0)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.texture_filter = _texture_filter()
 	mat.metallic = metallic
 	mat.roughness = roughness
 	mat.roughness_texture = b["roughness"]
@@ -83,7 +92,32 @@ func make_pbr_surface(
 		mat.emission_enabled = true
 		mat.emission = albedo_col
 		mat.emission_energy_multiplier = emit_energy
+	_pbr_surface_materials.append(mat)
 	return mat
+
+
+func set_terrible_textures(enabled: bool) -> void:
+	for key in _materials:
+		var mat: StandardMaterial3D = _materials[key]
+		mat.texture_filter = (
+			BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			if enabled
+			else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		)
+	for mat in _pbr_surface_materials:
+		mat.texture_filter = (
+			BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			if enabled
+			else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		)
+
+
+func _texture_filter() -> BaseMaterial3D.TextureFilter:
+	return (
+		BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		if SandboxManager.terrible_textures
+		else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	)
 
 
 func _get_bundle(tex_name: String) -> Dictionary:

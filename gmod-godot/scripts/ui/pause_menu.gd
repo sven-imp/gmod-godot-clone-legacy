@@ -152,6 +152,22 @@ func _build_ui() -> void:
 	)
 	vbox.add_child(potato_toggle)
 
+	var terrible_toggle := CheckButton.new()
+	terrible_toggle.text = "Terrible Textures — Nearest-Neighbor Filtering"
+	terrible_toggle.button_pressed = SandboxManager.terrible_textures
+	terrible_toggle.toggled.connect(func(enabled: bool):
+		SandboxManager.set_terrible_textures(enabled)
+	)
+	vbox.add_child(terrible_toggle)
+
+	var water_toggle := CheckButton.new()
+	water_toggle.text = "Horrible Water"
+	water_toggle.button_pressed = SandboxManager.horrible_water
+	water_toggle.toggled.connect(func(enabled: bool):
+		SandboxManager.set_horrible_water(enabled)
+	)
+	vbox.add_child(water_toggle)
+
 	var controls := Label.new()
 	controls.text = (
 		"Controls:\n"

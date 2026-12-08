@@ -11,6 +11,7 @@ uniform float wave_height : hint_range(0.0, 0.25) = 0.045;
 uniform float refraction_strength : hint_range(0.0, 0.1) = 0.032;
 uniform float depth_fade_distance : hint_range(0.2, 8.0) = 2.6;
 uniform float foam_distance : hint_range(0.05, 1.2) = 0.32;
+uniform bool horrible_mode = false;
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_linear_mipmap;
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
@@ -41,6 +42,9 @@ vec3 calc_wave_normal(vec2 p, float t) {
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float disp = wave_fn(wp.xz, TIME * wave_speed) * wave_height;
+	if (horrible_mode) {
+		disp = floor(wave_fn(wp.xz * 0.35, TIME * 3.0) * 4.0) * 0.08;
+	}
 	VERTEX.y += disp;
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -48,6 +52,9 @@ void vertex() {
 void fragment() {
 	float t = TIME * wave_speed;
 	vec3 world_norm = calc_wave_normal(v_world_pos.xz, t);
+	if (horrible_mode) {
+		world_norm = normalize(floor(world_norm * 3.0) * 0.5);
+	}
 	// Convert world-space wave normal into view space for Godot's fragment NORMAL
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_norm, 0.0)).xyz);
 
@@ -90,6 +97,14 @@ void fragment() {
 
 	vec3 final_col = mix(under_color, sky_reflect_color.rgb, fresnel * 0.72);
 	final_col = mix(final_col, foam_color.rgb, foam_mask * foam_color.a);
+
+	if (horrible_mode) {
+		vec2 block_uv = floor(SCREEN_UV * vec2(32.0, 18.0)) / vec2(32.0, 18.0);
+		vec3 block_bg = texture(screen_texture, block_uv).rgb;
+		float checker = mod(floor(v_world_pos.x * 2.0) + floor(v_world_pos.z * 2.0), 2.0);
+		final_col = mix(block_bg, vec3(0.95, 0.15, 0.72), 0.72);
+		final_col = mix(final_col, vec3(0.25, 0.95, 0.08), checker * 0.58);
+	}
 
 	ALBEDO = final_col;
 	ALPHA = 1.0;

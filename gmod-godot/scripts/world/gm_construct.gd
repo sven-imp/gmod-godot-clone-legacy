@@ -312,7 +312,9 @@ func _build_water_pool() -> void:
 	water_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_water_mat = ShaderMaterial.new()
 	_water_mat.shader = load("res://shaders/water_surface.gdshader")
+	_water_mat.set_shader_parameter("horrible_mode", SandboxManager.horrible_water)
 	water_mesh.material_override = _water_mat
+	water_mesh.add_to_group("horrible_water")
 	water_mesh.position = Vector3(cx, WATER_LEVEL, cz)
 	add_child(water_mesh)
 
