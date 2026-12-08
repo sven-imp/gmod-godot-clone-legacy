@@ -99,6 +99,8 @@ var tool_color: Color = Color(0.2, 0.65, 1.0)
 var mouse_sensitivity: float = 0.0022
 var camera_fov: float = 82.0
 var potato_graphics: bool = false
+var terrible_textures: bool = false
+var horrible_water: bool = false
 var gravity_scale: float = 1.0
 var spawnmenu_hold_mode: bool = false
 var godmode: bool = false
@@ -320,6 +322,21 @@ func set_potato_graphics(enabled: bool) -> void:
 	for node in get_tree().get_nodes_in_group("directional_lights"):
 		if node is DirectionalLight3D:
 			node.shadow_enabled = not enabled
+
+
+func set_terrible_textures(enabled: bool) -> void:
+	terrible_textures = enabled
+	TextureFactory.set_terrible_textures(enabled)
+
+
+func set_horrible_water(enabled: bool) -> void:
+	horrible_water = enabled
+	for node in get_tree().get_nodes_in_group("horrible_water"):
+		if node is MeshInstance3D:
+			var water_mesh := node as MeshInstance3D
+			var mat: Material = water_mesh.material_override
+			if mat is ShaderMaterial:
+				(mat as ShaderMaterial).set_shader_parameter("horrible_mode", enabled)
 
 
 func reset_session_state() -> void:
